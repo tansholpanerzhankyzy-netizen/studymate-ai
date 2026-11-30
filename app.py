@@ -311,7 +311,10 @@ with tab2:
                 st.session_state.summary="# "+result["title"]+"\n\n"+"\n\n".join(result["summary"])
                 st.session_state.topics=[str(t) for t in result.get("topics",[])][:10] or keywords(st.session_state.material,8)
                 st.session_state.summary_mode="Gemini API"
-            except Exception:st.error("ЖИ уақытша жауап бермеді. Кейін қайта көріңіз.")
+                        except Exception as e:
+                st.error(f"Конспект жасау қатесі: {type(e).__name__}")
+                if isinstance(e, requests.HTTPError) and e.response is not None:
+                    st.error(f"HTTP status: {e.response.status_code}")
         else:
             st.session_state.summary=local_summary(st.session_state.material,summary_level)
             st.session_state.summary_mode="Жергілікті демонстрация"
