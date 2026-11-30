@@ -54,6 +54,25 @@ st.markdown(f"""<style>
 [data-testid="stFileUploaderDropzone"] small {{
     color:{fg} !important;
 }}
+[data-testid="stDateInput"] input,
+[data-testid="stDateInput"] [data-baseweb="input"],
+[data-testid="stDateInput"] [data-baseweb="base-input"] {{
+    background-color:{panel} !important;
+    color:{fg} !important;
+    -webkit-text-fill-color:{fg} !important;
+}}
+
+[data-testid="stDateInput"] svg {{
+    color:{fg} !important;
+    fill:currentColor;
+}}
+
+[data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploaderDropzoneInstructions"] * {{
+    color:{fg} !important;
+    opacity:1 !important;
+}}
+
 </style>""", unsafe_allow_html=True)
 st.markdown("""<style>
 .block-container {max-width:1050px;padding-top:2rem}
