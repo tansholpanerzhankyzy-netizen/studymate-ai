@@ -1,5 +1,7 @@
 """StudyMate AI: student learning assistant prototype (Kazakh UI)."""
 import io
+from zoneinfo import ZoneInfo
+from datetime import datetime
 import json
 import os
 import re
@@ -13,8 +15,11 @@ from docx import Document
 
 st.set_page_config(page_title="StudyMate AI", page_icon="🎓", layout="wide")
 st.markdown("""<style>
-.block-container {max-width:1100px;padding-top:2rem}
-[data-testid="stMetric"] {background:#f1f5f9;padding:14px;border-radius:12px}
+.block-container {max-width:1050px;padding-top:2rem}
+[data-testid="stMetric"] {border:1px solid #8885;padding:16px;border-radius:16px}
+.stButton button {border-radius:12px;min-height:44px}
+.hero {background:linear-gradient(120deg,#4338ca,#7c3aed);color:white;padding:30px;border-radius:22px;margin-bottom:22px}
+.hero h1 {color:white;margin:0;font-size:2.4rem}.hero p {color:#ede9fe;margin:8px 0 0}
 </style>""", unsafe_allow_html=True)
 
 STOP = set("және немесе бірақ үшін бұл сол осы мен де да те та бір ол олар оның менің сіздің бойынша туралы ғана бар жоқ өте емес деп болып әрі арқылы кейін кезде оқу сабақ студент мәтін материал ақпарат сұрақ жауап the and with from that this are was have has into your about then when where what which".split())
@@ -99,7 +104,7 @@ def ai_quiz(key,model,text,n):
     return good
 
 def plan(deadline, hours, weak_topics, topics):
-    days=(deadline-date.today()).days+1
+    days=(deadline-datetime.now(ZoneInfo("Asia/Almaty")).date()).days+1
     if days<=0:return []
     focus=list(dict.fromkeys(weak_topics + topics)) or ["Оқу материалын қайталау"]
     result=[]
@@ -107,26 +112,29 @@ def plan(deadline, hours, weak_topics, topics):
         topic=focus[i%len(focus)]
         activity=("Әлсіз тақырыпты қайталау және мысал шығару" if topic in weak_topics else "Конспект оқу және өзін-өзі тексеру")
         if i==days-1:activity="Жалпы қайталау және қорытынды тест"
-        result.append({"Күн":str(date.today()+timedelta(days=i)),"Тақырып":topic,"Тапсырма":activity,"Уақыт":f"{hours:.1f} сағ"})
+        result.append({"Күн":str(datetime.now(ZoneInfo("Asia/Almaty")).date()+timedelta(days=i)),"Тақырып":topic,"Тапсырма":activity,"Уақыт":f"{hours:.1f} сағ"})
     return result
 
-for key,default in {"material":"","summary":None,"quiz":[],"results":[],"quiz_version":0,"mode":"","topics":[]}.items():
+for key,default in {"material":"","summary":None,"quiz":[],"results":[],"quiz_version":0,"mode":"","topics":[],"schedule":[]}.items():
     if key not in st.session_state:st.session_state[key]=default
 
-st.title("🎓 StudyMate AI")
-st.caption("Оқу материалы → Конспект → Тест → Жеке оқу жоспары")
+st.markdown('<div class="hero"><h1>🎓 StudyMate AI</h1><p>Ақылды оқу. Сенімді дайындық.</p><p>Оқу материалын конспектке, тестке және жеке жоспарға айналдырыңыз.</p></div>',unsafe_allow_html=True)
+try: saved=st.secrets.get("GEMINI_API_KEY", "")
+except Exception: saved=""
+api_key=os.getenv("GEMINI_API_KEY",saved)
+model="gemini-3-flash-preview"
 with st.sidebar:
-    st.header("⚙️ ЖИ баптаулары")
-    try: saved=st.secrets.get("GEMINI_API_KEY","")
-    except Exception: saved=""
-    api_key = os.getenv("GEMINI_API_KEY", saved)
-    model=st.text_input("Gemini моделі",value="gemini-3-flash-preview",help="Қолжетімді модель атауын Google AI Studio-дан тексеріңіз")
-    st.info("API кілті болмаса, жергілікті демонстрациялық режим қолданылады. Бұл режимде шынайы генеративті ЖИ жоқ және тест бос орынды толтыру түрінде болады.")
-    st.caption("Прототип. Жеке немесе құпия құжаттарды жүктемеңіз.")
-
-tab1,tab2,tab3,tab4=st.tabs(["📁 Материал", "📝 Конспект", "🧠 Тест", "📅 Оқу жоспары"])
+    st.header("StudyMate AI")
+    st.caption("Сіздің жеке оқу көмекшіңіз")
+    st.write("1. Материалды қосыңыз\n\n2. Конспект жасаңыз\n\n3. Тест тапсырыңыз\n\n4. Оқу жоспарын алыңыз")
+    st.caption("Құпия немесе жеке құжаттарды жүктемеңіз. Мәтін ЖИ қызметіне жіберіледі.")
+    if not api_key: st.warning("Демонстрациялық режим: генеративті ЖИ қосылмаған.")
+with st.expander("Қалай қолдануға болады?",expanded=not bool(st.session_state.material)):
+    st.write("PDF, Word немесе TXT файлын таңдаңыз. Материалды сақтаған соң конспект пен тест бөлімдеріне өтіңіз. Тест нәтижесі бойынша жеке жоспар құрыңыз.")
+tab1,tab2,tab3,tab4=st.tabs(["1 · Материал", "2 · Конспект", "3 · Тест", "4 · Оқу жоспары"])
 with tab1:
     st.subheader("Оқу материалын қосу")
+    st.info("Файлды таңдаңыз немесе мәтінді енгізіңіз. PDF мәтіндік болуы керек. Ең үлкен көлемі — 15 МБ. Содан кейін «Материалды сақтау» батырмасын басыңыз.")
     upload=st.file_uploader("PDF, DOCX немесе TXT",type=["pdf","docx","txt"],max_upload_size=15)
     typed=st.text_area("Немесе мәтінді осы жерге қойыңыз",height=180)
     if st.button("Материалды сақтау",type="primary"):
@@ -138,6 +146,7 @@ with tab1:
                 st.session_state.summary=None
                 st.session_state.quiz=[]
                 st.session_state.results=[]
+                st.session_state.schedule=[]
                 st.session_state.topics=keywords(content,8)
                 st.success(f"Материал сақталды: {len(content):,} таңба")
         except Exception as e:st.error(f"Файлды оқу қатесі: {e}")
@@ -150,11 +159,12 @@ with tab2:
     if st.button("Конспект жасау",disabled=not bool(st.session_state.material)):
         if api_key:
             try:
-                result=ai_summary(api_key,model,st.session_state.material)
+                with st.spinner("ЖИ материалды талдап, конспект дайындауда..."):
+                    result=ai_summary(api_key,model,st.session_state.material)
                 st.session_state.summary="\n\n".join("• "+str(s) for s in result["summary"])
                 st.session_state.topics=[str(t) for t in result.get("topics",[])][:10] or keywords(st.session_state.material,8)
                 st.session_state.mode="Gemini API"
-            except Exception as e:st.error(f"Gemini қатесі: {e}. Модель атауын, кілтті және интернетті тексеріңіз.")
+            except Exception:st.error("ЖИ уақытша жауап бермеді. Кейін қайта көріңіз.")
         else:
             st.session_state.summary=local_summary(st.session_state.material)
             st.session_state.mode="Жергілікті демонстрация"
@@ -169,12 +179,15 @@ with tab3:
     if st.button("Жаңа тест құрастыру",disabled=not bool(st.session_state.material)):
         if api_key:
             try:
-                st.session_state.quiz=ai_quiz(api_key,model,st.session_state.material,n)
+                with st.spinner("ЖИ тест сұрақтарын дайындауда..."):
+                    st.session_state.quiz=ai_quiz(api_key,model,st.session_state.material,n)
                 st.session_state.mode="Gemini API"
-            except Exception as e:st.error(f"Gemini қатесі: {e}")
+            except Exception:st.error("ЖИ уақытша жауап бермеді. Кейін қайта көріңіз.")
         else:
             st.session_state.quiz=local_quiz(st.session_state.material,n)
             st.session_state.mode="Жергілікті демонстрация"
+        st.session_state.results=[]
+        st.session_state.schedule=[]
         st.session_state.quiz_version+=1
         if not st.session_state.quiz:st.warning("Тест құрастыруға жеткілікті толық сөйлемдер табылмады.")
     quiz=st.session_state.quiz
@@ -196,6 +209,10 @@ with tab3:
                 correct=str(a or "").strip().casefold()==str(expected).strip().casefold()
                 records.append({"topic":q.get("topic","Жалпы"),"correct":correct,"expected":expected,"explanation":q.get("explanation","")})
             st.session_state.results=records
+            st.session_state.schedule=[]
+        if st.session_state.results:
+            records=st.session_state.results
+            st.progress(sum(r["correct"] for r in records)/len(records))
             st.success(f"Нәтиже: {sum(r['correct'] for r in records)}/{len(records)} ({sum(r['correct'] for r in records)/len(records):.0%})")
             for i,r in enumerate(records):
                 st.write(f"{i+1}. {'✅' if r['correct'] else '❌'} Дұрыс жауап: {r['expected']}")
@@ -203,7 +220,7 @@ with tab3:
 
 with tab4:
     st.subheader("Жеке оқу жоспары")
-    deadline=st.date_input("Емтихан күні",value=date.today()+timedelta(days=14),min_value=date.today())
+    deadline=st.date_input("Емтихан күні",value=datetime.now(ZoneInfo("Asia/Almaty")).date()+timedelta(days=14),min_value=datetime.now(ZoneInfo("Asia/Almaty")).date())
     hours=st.slider("Күніне дайындалатын уақыт (сағат)",0.5,6.0,1.5,0.5)
     results=st.session_state.results
     weak=list(dict.fromkeys(r["topic"] for r in results if not r["correct"]))
@@ -214,12 +231,15 @@ with tab4:
         if weak:st.warning("Қайталау керек: "+", ".join(weak))
     else:st.info("Алдымен тест тапсырсаңыз, жоспар әлсіз тақырыптарды ескереді.")
     if st.button("Оқу жоспарын жасау",type="primary"):
-        schedule=plan(deadline,hours,weak,st.session_state.topics)
-        if schedule:
+        st.session_state.schedule=plan(deadline,hours,weak,st.session_state.topics)
+    schedule=st.session_state.schedule
+    if schedule:
+            st.success(f"{len(schedule)} күнге арналған жеке жоспар дайын!")
+            st.caption("Әлсіз тақырыптар бірінші кезекте қайталанады. Кестені CSV форматында сақтай аласыз.")
             st.dataframe(schedule,use_container_width=True,hide_index=True)
             csv="Күн,Тақырып,Тапсырма,Уақыт\n"+"\n".join(",".join('"'+str(row[k]).replace('"','""')+'"' for k in ["Күн","Тақырып","Тапсырма","Уақыт"]) for row in schedule)
             st.download_button("Жоспарды CSV ретінде жүктеу",csv.encode("utf-8-sig"),file_name="studymate_plan.csv",mime="text/csv")
-            if (deadline-date.today()).days+1>45:st.caption("Прототипте алғашқы 45 күн көрсетіледі.")
+            if (deadline-datetime.now(ZoneInfo("Asia/Almaty")).date()).days+1>45:st.caption("Прототипте алғашқы 45 күн көрсетіледі.")
 
 st.divider()
 st.caption("StudyMate Team · РПЗС 25-1 · Оқу жобасының прототипі. ЖИ нәтижелерін бастапқы материалмен салыстырып тексеріңіз.")
