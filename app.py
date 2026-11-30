@@ -18,7 +18,7 @@ with st.sidebar:
     theme = st.radio("Дизайн режимі", ["☀ Жарық", "☾ Қараңғы"], key="design_theme", horizontal=True)
 dark = theme == "☾ Қараңғы"
 bg, panel, fg, accent = ("#101014", "#211B30", "#F4F0FF", "#B794F6") if dark else ("#FFFFFF", "#F2F0FA", "#24213B", "#6544D4")
-st.markdown(f"""
+st.markdown(f"""<style>
 .stApp, [data-testid="stHeader"] {{background:{bg};color:{fg};--text-color:{fg};--background-color:{bg};--secondary-background-color:{panel};--primary-color:{accent};color-scheme:{'dark' if dark else 'light'};}}
 [data-testid="stSidebar"], [data-testid="stFileUploaderDropzone"], [data-testid="stExpander"], [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] {{background:{panel};color:{fg};}}
 .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp input, .stApp textarea, .stApp [role="tab"] {{color:{fg};}}
@@ -38,7 +38,7 @@ st.markdown(f"""
     color:{fg} !important;
 }}
 </style>""", unsafe_allow_html=True)
-st.markdown("""
+st.markdown("""<style>
 .block-container {max-width:1050px;padding-top:2rem}
 [data-testid="stMetric"] {border:1px solid #8885;padding:16px;border-radius:16px}
 .stButton button {border-radius:12px;min-height:44px}
