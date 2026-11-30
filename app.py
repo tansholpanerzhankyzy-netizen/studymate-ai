@@ -119,8 +119,8 @@ with st.sidebar:
     st.header("⚙️ ЖИ баптаулары")
     try: saved=st.secrets.get("GEMINI_API_KEY","")
     except Exception: saved=""
-    api_key=st.text_input("Gemini API кілті",value=os.getenv("GEMINI_API_KEY",saved),type="password",help="Кілтті басқа адамдармен бөліспеңіз. Қоғамдық сайтта жеке кілт енгізбеңіз.")
-    model=st.text_input("Gemini моделі",value="gemini-2.5-flash",help="Қолжетімді модель атауын Google AI Studio-дан тексеріңіз")
+    api_key = os.getenv("GEMINI_API_KEY", saved)
+    model=st.text_input("Gemini моделі",value="gemini-3-flash-preview",help="Қолжетімді модель атауын Google AI Studio-дан тексеріңіз")
     st.info("API кілті болмаса, жергілікті демонстрациялық режим қолданылады. Бұл режимде шынайы генеративті ЖИ жоқ және тест бос орынды толтыру түрінде болады.")
     st.caption("Прототип. Жеке немесе құпия құжаттарды жүктемеңіз.")
 
