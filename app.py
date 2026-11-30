@@ -262,7 +262,7 @@ st.markdown('<div class="hero"><h1>🎓 StudyMate AI</h1><p>Ақылды оқу.
 try: saved=st.secrets.get("GEMINI_API_KEY", "")
 except Exception: saved=""
 api_key=os.getenv("GEMINI_API_KEY",saved)
-model="gemini-3-flash-preview"
+model="gemini-3.5-flash-lite"
 with st.sidebar:
     st.header("StudyMate AI")
     st.caption("Сіздің жеке оқу көмекшіңіз")
