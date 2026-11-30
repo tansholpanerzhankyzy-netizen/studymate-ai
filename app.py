@@ -86,7 +86,29 @@ st.markdown(f"""<style>
     stroke:{fg} !important;
     fill:none !important;
 }}
+[data-testid="stDateInput"] .react-aria-DateField,
+[data-testid="stDateInput"] [role="group"] {{
+    background-color:{panel} !important;
+    color:{fg} !important;
+    border-radius:8px;
+}}
 
+[data-testid="stDateInput"] [role="spinbutton"] {{
+    background-color:transparent !important;
+    color:{fg} !important;
+}}
+
+[data-testid="stDateInput"] button,
+[data-testid="stDateInput"] svg {{
+    color:{fg} !important;
+    background-color:transparent !important;
+}}
+
+.react-aria-Popover,
+.react-aria-Calendar {{
+    background-color:{panel} !important;
+    color:{fg} !important;
+}}
 </style>""", unsafe_allow_html=True)
 st.markdown("""<style>
 .block-container {max-width:1050px;padding-top:2rem}
