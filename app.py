@@ -72,6 +72,20 @@ st.markdown(f"""<style>
     color:{fg} !important;
     opacity:1 !important;
 }}
+.stApp [data-testid="stDateInput"] div[data-baseweb="input"],
+.stApp [data-testid="stDateInput"] div[data-baseweb="base-input"],
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stDateInput"] input + div {{
+    background:{panel} !important;
+    color:{fg} !important;
+    -webkit-text-fill-color:{fg} !important;
+}}
+
+.stApp [data-testid="stDateInput"] svg {{
+    color:{fg} !important;
+    stroke:{fg} !important;
+    fill:none !important;
+}}
 
 </style>""", unsafe_allow_html=True)
 st.markdown("""<style>
