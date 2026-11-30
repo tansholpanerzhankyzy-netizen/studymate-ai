@@ -399,4 +399,4 @@ with tab4:
             if ((st.session_state.plan_deadline or deadline)-datetime.now(ZoneInfo("Asia/Almaty")).date()).days+1>45:st.caption("Прототипте алғашқы 45 күн көрсетіледі.")
 
 st.divider()
-st.caption("StudyMate Team · РПЗС 25-1 · Оқу жобасының прототипі. ЖИ нәтижелерін бастапқы материалмен салыстырып тексеріңіз.")
+st.caption("© 2026 StudyMate AI · StudyMate Team · KazGASA")
