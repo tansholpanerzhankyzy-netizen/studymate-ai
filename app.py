@@ -18,7 +18,7 @@ with st.sidebar:
     theme = st.radio("Дизайн режимі", ["☀ Жарық", "☾ Қараңғы"], key="design_theme", horizontal=True)
 dark = theme == "☾ Қараңғы"
 bg, panel, fg, accent = ("#101014", "#211B30", "#F4F0FF", "#B794F6") if dark else ("#FFFFFF", "#F2F0FA", "#24213B", "#6544D4")
-st.markdown(f"""<style>
+st.markdown(f"""
 .stApp, [data-testid="stHeader"] {{background:{bg};color:{fg};--text-color:{fg};--background-color:{bg};--secondary-background-color:{panel};--primary-color:{accent};color-scheme:{'dark' if dark else 'light'};}}
 [data-testid="stSidebar"], [data-testid="stFileUploaderDropzone"], [data-testid="stExpander"], [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] {{background:{panel};color:{fg};}}
 .stApp p, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp input, .stApp textarea, .stApp [role="tab"] {{color:{fg};}}
@@ -28,8 +28,17 @@ st.markdown(f"""<style>
 .stApp button[kind="secondary"], .stApp button[kind="secondary"] p {{background:{panel};color:{fg};}}
 .stApp [role="tab"][aria-selected="true"] {{color:{accent};}}
 [data-testid="stTabBar"] [data-baseweb="tab-highlight"] {{background:{accent};}}
+[data-testid="stAlert"] [data-baseweb="notification"] {{
+    background:{"#29223D" if dark else "#F2F0FA"} !important;
+    color:{fg} !important;
+    border:1px solid {accent};
+}}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span {{
+    color:{fg} !important;
+}}
 </style>""", unsafe_allow_html=True)
-st.markdown("""<style>
+st.markdown("""
 .block-container {max-width:1050px;padding-top:2rem}
 [data-testid="stMetric"] {border:1px solid #8885;padding:16px;border-radius:16px}
 .stButton button {border-radius:12px;min-height:44px}
