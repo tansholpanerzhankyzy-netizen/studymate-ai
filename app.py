@@ -28,13 +28,30 @@ st.markdown(f"""<style>
 .stApp button[kind="secondary"], .stApp button[kind="secondary"] p {{background:{panel};color:{fg};}}
 .stApp [role="tab"][aria-selected="true"] {{color:{accent};}}
 [data-testid="stTabBar"] [data-baseweb="tab-highlight"] {{background:{accent};}}
-[data-testid="stAlert"] [data-baseweb="notification"] {{
-    background:{"#29223D" if dark else "#F2F0FA"} !important;
+[data-testid="stAlert"],
+[data-testid="stAlert"] > div,
+[data-testid="stAlert"] [data-baseweb="notification"],
+[data-testid="stAlert"] [role="alert"] {{
+    background-color:{panel} !important;
     color:{fg} !important;
-    border:1px solid {accent};
+    border-radius:10px;
 }}
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] span {{
+[data-testid="stAlert"] * {{
+    color:{fg} !important;
+}}
+[data-testid="stExpander"] summary {{
+    background-color:{panel} !important;
+    color:{fg} !important;
+}}
+[data-testid="stExpander"] summary * {{
+    color:{fg} !important;
+}}
+[data-testid="stDateInput"] input,
+[data-testid="stDateInput"] [data-baseweb="input"] {{
+    background-color:{panel} !important;
+    color:{fg} !important;
+}}
+[data-testid="stFileUploaderDropzone"] small {{
     color:{fg} !important;
 }}
 </style>""", unsafe_allow_html=True)
